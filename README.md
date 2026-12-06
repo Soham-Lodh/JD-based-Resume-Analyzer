@@ -320,11 +320,26 @@ Install the pinned Python dependencies:
 pip install -r requirements.txt
 ```
 
-Create a file named `.env` inside `backend/` and add your Groq API key:
+Create a file named `.env` inside `backend/` and add your Groq API keys. The analysis
+runs three model passes, so each pass can use its own key — every Groq key has a
+separate tokens-per-minute budget, which keeps the free tier from rate-limiting a
+single run:
 
 ```env
-GROQ_API_KEY=your_groq_api_key_here
+# Pass 1 — role extraction
+GROQ_API_KEY_JOB=your_first_groq_api_key
+# Pass 2 — résumé extraction
+GROQ_API_KEY_RESUME=your_second_groq_api_key
+# Pass 3 — evidence comparison
+GROQ_API_KEY_COMPARE=your_third_groq_api_key
+
+# Optional fallback used by any pass whose key above is empty.
+GROQ_API_KEY=
 ```
+
+`backend/.env.example` lists the same variables. One key still works for all three
+passes (set only `GROQ_API_KEY`), but separate keys avoid the free-tier per-minute
+token limit.
 
 Start the API from the `backend/` directory:
 
@@ -395,7 +410,13 @@ Open the local URL printed by Vite, normally `http://localhost:5173`.
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `GROQ_API_KEY` | Yes | Authenticates requests to the Groq API. Keep this value on the backend and never expose it through a `VITE_` variable. |
+| `GROQ_API_KEY_JOB` | No | Key for pass 1, role extraction. |
+| `GROQ_API_KEY_RESUME` | No | Key for pass 2, résumé extraction. |
+| `GROQ_API_KEY_COMPARE` | No | Key for pass 3, evidence comparison. |
+| `GROQ_API_KEY` | Fallback | Used by any pass whose own key is empty. Set this alone to run all three passes on one key. |
+| `GROQ_MODEL` | No | Model override. Defaults to `openai/gpt-oss-120b`. |
+
+Keep these values on the backend and never expose them through a `VITE_` variable.
 
 ### Frontend
 

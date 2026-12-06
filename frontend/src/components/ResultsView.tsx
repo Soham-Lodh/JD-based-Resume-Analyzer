@@ -11,6 +11,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { ScoreDial } from "@/components/ScoreDial";
+import { ResultsDeepDive } from "@/components/ResultsDeepDive";
 import { Reveal } from "@/components/Reveal";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import type { Analysis } from "@/lib/analysis";
@@ -75,12 +76,18 @@ export function ResultsView({
   }, [analysis.score, reduce]);
 
   const verdict = scoreVerdict(analysis.score);
-  const matched = useMemo(() => asList(analysis.skills_matched), [analysis.skills_matched]);
-  const missing = useMemo(() => asList(analysis.skills_missing), [analysis.skills_missing]);
+  const matched = analysis.matched_skills.length
+    ? analysis.matched_skills
+    : asList(analysis.skills_matched);
+  const missing = analysis.missing_skills.length
+    ? analysis.missing_skills
+    : asList(analysis.skills_missing);
   const coverage =
-    matched.length + missing.length > 0
-      ? Math.round((matched.length / (matched.length + missing.length)) * 100)
-      : null;
+    analysis.coverage > 0
+      ? analysis.coverage
+      : matched.length + missing.length > 0
+        ? Math.round((matched.length / (matched.length + missing.length)) * 100)
+        : null;
 
   const generated = useMemo(() => new Date(), []);
   const durationSeconds = Math.max(1, Math.round(elapsedMs / 1000));
@@ -346,10 +353,25 @@ export function ResultsView({
               icon={<Lightbulb className="size-4" />}
               tone="amber"
             >
-              <Paragraphs text={analysis.improvements} />
+              {analysis.improvement_actions.length > 0 ? (
+                <ol className="space-y-3">
+                  {analysis.improvement_actions.map((action, index) => (
+                    <li key={`${action}-${index}`} className="flex gap-3">
+                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-primary/30 bg-primary/[0.08] font-mono text-[9px] text-primary">
+                        {index + 1}
+                      </span>
+                      <p className="text-[12.5px] leading-6 text-muted-foreground">{action}</p>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <Paragraphs text={analysis.improvements} />
+              )}
             </ResultCard>
           </Reveal>
         </div>
+
+        <ResultsDeepDive analysis={analysis} resumeName={resumeName} jdName={jdName} />
 
         <Reveal className="mt-4">
           <section className="surface rounded-[22px] p-5 sm:p-6">

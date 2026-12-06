@@ -8,12 +8,15 @@ from docx import Document
 from io import BytesIO
 import os
 
-from helper import analyze, Analysis
+from new_helper import analyze, Analysis
 
 
 app = FastAPI(
     title="SkillSync API",
-    description="Résumé and job description alignment analysis.",
+    description=(
+        "Résumé and job description alignment analysis: role extraction, résumé "
+        "extraction and an evidence-mapped comparison report."
+    ),
     version="1.0.0"
 )
 
@@ -22,7 +25,12 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:3000","http://localhost:5173","http://localhost:5174"
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
     ],
     allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
@@ -115,7 +123,7 @@ async def upload_files(
     resume_text = await extract_text(resume)
     jd_text = await extract_text(jd)
 
-    # Run synchronous Groq API call in thread pool
+    # Three synchronous Groq passes run in a thread pool.
     try:
         analysis = await run_in_threadpool(
             analyze,
@@ -124,6 +132,9 @@ async def upload_files(
         )
 
         return analysis
+
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
     except Exception as e:
         raise HTTPException(
