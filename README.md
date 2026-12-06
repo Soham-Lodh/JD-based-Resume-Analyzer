@@ -4,6 +4,8 @@ SkillSync is a full-stack application that evaluates a candidate's resume agains
 
 The application combines a React and TypeScript interface with a Python FastAPI service and a Groq-hosted large language model. It is designed as a **career decision-support tool**: its score is an AI-generated estimate of document alignment, not a hiring probability, an official ATS score, or a guarantee of an interview.
 
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://resume-jd-analysis.vercel.app/)
+
 ---
 
 ## Table of contents
