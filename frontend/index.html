@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+    <title>SkillSync — Résumé & Job Description Alignment Report</title>
+    <meta
+      name="description"
+      content="SkillSync compares your résumé with a specific job description and returns an evidence-based alignment score, matched skills, missing requirements and a practical improvement plan."
+    />
+    <link rel="canonical" href="https://skillsync.app/" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="application-name" content="SkillSync" />
+    <meta name="theme-color" content="#05070c" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" as="image" href="/logo-transparent.png" fetchpriority="high" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SkillSync" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://skillsync.app/" />
+    <meta property="og:title" content="SkillSync — Résumé & Job Description Alignment Report" />
+    <meta
+      property="og:description"
+      content="See how your résumé reads against a real job description: matched skills, missing requirements, the reasoning behind the score, and what to improve next."
+    />
+    <meta property="og:image" content="https://skillsync.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SkillSync — résumé and job description alignment analysis" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SkillSync — Résumé & Job Description Alignment Report" />
+    <meta
+      name="twitter:description"
+      content="Compare your résumé against a specific role. Get matched skills, gaps, evidence-based reasoning and an improvement plan."
+    />
+    <meta name="twitter:image" content="https://skillsync.app/og-image.png" />
+
+    <style>
+      html { background: #05070c; color-scheme: dark; }
+      body { margin: 0; }
+    </style>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://skillsync.app/#website",
+            "url": "https://skillsync.app/",
+            "name": "SkillSync",
+            "description": "Résumé and job description alignment analysis.",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://skillsync.app/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://skillsync.app/#organization",
+            "name": "SkillSync",
+            "url": "https://skillsync.app/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://skillsync.app/icon-512.png",
+              "width": 512,
+              "height": 512
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://skillsync.app/#app",
+            "name": "SkillSync",
+            "url": "https://skillsync.app/",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Career and recruiting analysis",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "description": "Upload a résumé and a job description to receive an evidence-based alignment score, matched skills, missing requirements and an improvement plan.",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "featureList": [
+              "Evidence-based alignment score",
+              "Matched and missing skills",
+              "Reasoning behind the score",
+              "Practical resume improvements",
+              "PDF, DOCX, Markdown and TXT support"
+            ],
+            "publisher": { "@id": "https://skillsync.app/#organization" }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://skillsync.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How is the alignment score calculated?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The model compares evidence in your résumé with the requirements in the job description, then weights the overlap. Keywords without supporting evidence are not credited, so the score reflects what the document actually demonstrates."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which file formats can I upload?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "PDF, DOCX, Markdown and TXT files up to 10 MB each. The backend extracts text from the documents to run the comparison."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Are my documents stored?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "SkillSync does not keep a copy of your files. Documents are read to extract text for the analysis request and are not saved to an account or a database."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is the score a hiring prediction?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. It is a structured estimate of alignment between two documents, not a probability of being hired. Final hiring decisions belong to people."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

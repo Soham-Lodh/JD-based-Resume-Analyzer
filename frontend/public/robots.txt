@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Assets are not useful as standalone search results.
+Disallow: /og-image.png$
+
+Sitemap: https://skillsync.app/sitemap.xml
