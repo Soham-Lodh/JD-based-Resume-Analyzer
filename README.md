@@ -62,14 +62,14 @@ The application follows a straightforward document-processing and analysis pipel
 
 ### 1. Select and validate the documents
 
-The user opens the assessment dialog and provides a resume and a job description. The interface accepts `.pdf`, `.docx`, `.md`, and `.txt` extensions, and checks that each file is non-empty and no larger than 10 MB. Both documents are required before the request can be submitted.
+The user opens the assessment dialog and provides a resume and a job description. The interface accepts `.pdf`, `.docx`, `.md`, and `.txt` extensions, and checks that each file is non-empty and no larger than 10 MB. The résumé must be a file. Users can upload the job description or paste up to 14,000 characters, matching the role parser’s input limit.
 
-### 2. Send the files to the API
+### 2. Send the inputs to the API
 
-The frontend creates a `FormData` request containing two multipart file fields:
+The frontend creates a `FormData` request with these multipart fields:
 
-- `resume`
-- `jd`
+- `resume` (file)
+- Either `jd` (file) or `jd_text` (plain text)
 
 It sends the request to the configured FastAPI service using `POST /upload`. The frontend uses `XMLHttpRequest` so it can report actual file-transfer progress, and sets a three-minute request timeout.
 
@@ -79,7 +79,7 @@ The FastAPI endpoint checks the file extensions and reads the uploaded content. 
 
 | Format | Extraction method |
 | --- | --- |
-| PDF | `PyPDF2` reads pages and extracts their available text. |
+| PDF | `PyMuPDF` reads pages and extracts their available text. |
 | DOCX | `python-docx` extracts paragraph text and table-cell content. |
 | MD | Decodes the file as UTF-8 text. |
 | TXT | Decodes the file as UTF-8 text. |
@@ -195,7 +195,7 @@ The interface reports actual upload-transfer progress. While the API request is 
 
 The principal technologies and libraries used in the project are:
 
-**Python, FastAPI, Uvicorn, Starlette, Groq Python SDK, Groq API, `openai/gpt-oss-120b`, Pydantic v2, PyPDF2, python-docx, python-dotenv, python-multipart, React 19, TypeScript, JavaScript, Vite, Tailwind CSS v4, Framer Motion, Radix UI, Lucide React, class-variance-authority, clsx, tailwind-merge, HTML5, CSS3, XMLHttpRequest, FormData, Google Analytics 4 (optional), ESLint, npm, Schema.org JSON-LD**
+**Python, FastAPI, Uvicorn, Starlette, Groq Python SDK, Groq API, `openai/gpt-oss-120b`, Pydantic v2, PyMuPDF, python-docx, python-dotenv, python-multipart, React 19, TypeScript, JavaScript, Vite, Tailwind CSS v4, Framer Motion, Radix UI, Lucide React, class-variance-authority, clsx, tailwind-merge, HTML5, CSS3, XMLHttpRequest, FormData, Google Analytics 4 (optional), ESLint, npm, Schema.org JSON-LD**
 
 ### Notable libraries and their roles
 
@@ -212,7 +212,7 @@ The principal technologies and libraries used in the project are:
 | Groq SDK and API | Sends the resume and job-description text to the configured language model. |
 | `openai/gpt-oss-120b` | Language model used to generate the structured assessment. |
 | Pydantic v2 | Defines and validates the model response schema. |
-| PyPDF2 | Extracts available text from PDF pages. |
+| PyMuPDF | Extracts available text from PDF pages. |
 | python-docx | Extracts paragraphs and tables from DOCX files. |
 | python-dotenv | Loads the backend API key from environment configuration. |
 | python-multipart | Supports multipart file uploads in FastAPI. |
@@ -456,7 +456,10 @@ Accepts the resume and job description as multipart form-data.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `resume` | File | Yes | Candidate resume. |
-| `jd` | File | Yes | Job description for the target role. |
+| `jd` | File | If no `jd_text` | Job description for the target role. |
+| `jd_text` | Text | If no `jd` | Nonblank job description, up to 14,000 characters. |
+
+Send exactly one JD source. For pasted text, replace the last line of the example with `--form-string "jd_text=Seeking a backend engineer with Python and SQL experience."`.
 
 **Supported extensions:** `.pdf`, `.docx`, `.md`, `.txt`.
 
@@ -522,7 +525,7 @@ A few details are important when interpreting the results or extending the proje
 
 1. **The score is an LLM estimate.** The model is prompted to assess role alignment and return a score, but the code does not calculate the score from a published or deterministic ATS formula. Results can vary and should be reviewed by a person.
 2. **The score is not a hiring prediction.** It measures the model's assessment of the evidence in the two documents; it does not estimate the probability of receiving an interview or offer.
-3. **PDF extraction is text-based.** The backend uses `PyPDF2` text extraction and does not include an OCR engine. Scanned PDFs or image-only pages may return no usable text. Use a text-searchable PDF or convert the document to a supported text format first.
+3. **PDF extraction is text-based.** The backend uses `PyMuPDF` text extraction and does not include an OCR engine. Scanned PDFs or image-only pages may return no usable text. Use a text-searchable PDF or convert the document to a supported text format first.
 4. **The 10 MB limit is checked in the frontend.** The browser rejects files larger than 10 MB, but the current FastAPI endpoint does not add a matching server-side upload-size limit. Add server-side request limits before exposing the API to untrusted traffic.
 5. **The processing stages are visual feedback.** The browser shows a staged animation while the request runs; the API currently returns one completed response rather than streaming internal model progress.
 6. **Configure CORS for your deployment.** The backend currently allows the listed localhost development origins and HTTPS Vercel subdomains. Add your own production frontend origin when deploying to another domain.

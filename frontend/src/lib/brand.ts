@@ -44,11 +44,11 @@ export const ANALYSIS_DIMENSIONS = [
 export const WORKFLOW_STEPS = [
   {
     number: "01",
-    title: "Upload the two documents",
+    title: "Add your résumé and role",
     short: "Upload",
     description:
-      "Choose the résumé you are sending and the exact job description you are targeting. Format, size and empty files are validated in the browser first.",
-    output: "Validated files",
+      "Upload your résumé, then upload or paste the job description for the role you’re targeting.",
+    output: "Validated inputs",
     icon: "upload",
   },
   {
@@ -56,7 +56,7 @@ export const WORKFLOW_STEPS = [
     title: "Extract readable text",
     short: "Extract",
     description:
-      "The service reads the PDF or DOCX structure — including tables — and reduces both documents to clean text before any comparison begins.",
+      "The service extracts text from your files and uses any pasted description directly.",
     output: "Plain text",
     icon: "file-text",
   },
@@ -89,7 +89,7 @@ export const FAQS = [
   {
     question: "Which file formats can I upload?",
     answer:
-      "PDF, DOCX, Markdown and TXT files up to 10 MB each. The backend extracts text from the documents to run the comparison.",
+      "PDF, DOCX, Markdown and TXT files up to 10 MB each. You can also paste the job description as plain text.",
   },
   {
     question: "Are my documents stored?",

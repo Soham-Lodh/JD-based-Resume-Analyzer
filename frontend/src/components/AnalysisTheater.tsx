@@ -21,8 +21,8 @@ type AnalysisTheaterProps = {
 const STAGES = [
   {
     key: "ingest",
-    title: "Reading both documents",
-    detail: "Verifying format, size and a readable text layer.",
+    title: "Reading résumé and role",
+    detail: "Checking the résumé and job description for readable text.",
     dwell: 1500,
     logs: ["Resume accepted · text layer detected", "Role description accepted"],
   },
@@ -236,7 +236,7 @@ export function AnalysisTheater({
 
                 {uploadProgress !== null && uploadProgress < 100 && (
                   <p className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.16em] text-primary/70">
-                    Transferring files · {uploadProgress}%
+                    Sending inputs · {uploadProgress}%
                   </p>
                 )}
               </div>

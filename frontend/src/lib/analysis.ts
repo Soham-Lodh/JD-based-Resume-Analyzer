@@ -296,9 +296,13 @@ export function getApiError(status: number, responseText: string): string {
   return `The analysis service returned HTTP ${status}. Check the documents and try again.`;
 }
 
+export type JobDescription = File | string;
+// Matches MAX_PROMPT_CHARS in backend/helper.py.
+export const MAX_JD_CHARS = 14_000;
+
 export function sendFiles(
   resume: File,
-  jd: File,
+  jd: JobDescription,
   onProgress: (percentage: number | null) => void,
   onUploadComplete: () => void,
 ): Promise<unknown> {
@@ -307,7 +311,11 @@ export function sendFiles(
     const formData = new FormData();
 
     formData.append("resume", resume);
-    formData.append("jd", jd);
+    if (typeof jd === "string") {
+      formData.append("jd_text", jd);
+    } else {
+      formData.append("jd", jd);
+    }
 
     xhr.open("POST", `${API_BASE_URL}/upload`);
     xhr.timeout = REQUEST_TIMEOUT_MS;
