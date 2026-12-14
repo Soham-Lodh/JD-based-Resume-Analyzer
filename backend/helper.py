@@ -628,7 +628,15 @@ METRIC_RE = re.compile(
     r"|\b(?:reduced|increased|improved|cut|saved|grew|shipped|scaled|accelerated)\b[^.\n]{0,50}\d)",
     re.I,
 )
-BULLET_RE = re.compile(r"^\s*(?:[-•*·▪◦]|\d+[.)])\s+", re.M)
+BULLET_RE = re.compile(
+    r"^[ \t]*(?:"
+    r"[•●○◦▪▫■□‣‧·∙➤►◆◇][ \t]*"
+    r"|[-–—*+][ \t]+"
+    r"|\d{1,3}[.)][ \t]+"
+    r"|\(\d{1,3}\)[ \t]+"
+    r")(?=\S)",
+    re.MULTILINE
+)
 
 
 def _as_text(value: object) -> str:
