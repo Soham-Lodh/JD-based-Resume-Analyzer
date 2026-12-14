@@ -7,6 +7,8 @@ import {
   ACCEPTED_EXTENSIONS,
   ACCEPTED_LABEL,
   MAX_FILE_SIZE,
+  MAX_JD_CHARS,
+  type JobDescription,
   formatBytes,
   getFileError,
 } from "@/lib/analysis";
@@ -17,13 +19,18 @@ import { cn } from "@/lib/utils";
 type UploadDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAnalyze: (resume: File, jd: File) => void;
+  onAnalyze: (resume: File, jd: JobDescription) => void;
   error: string | null;
 };
 
 export function UploadDialog({ open, onOpenChange, onAnalyze, error }: UploadDialogProps) {
   const [resume, setResume] = useState<File | null>(null);
-  const [jd, setJd] = useState<File | null>(null);
+  const [jdFile, setJdFile] = useState<File | null>(null);
+  const [mode, setMode] = useState<"file" | "text">("file");
+  const [draft, setDraft] = useState("");
+  const jd = mode === "file" ? jdFile : draft.trim();
+  const count = Array.from(draft.trim()).length;
+  const tooLong = mode === "text" && count > MAX_JD_CHARS;
   const [resumeError, setResumeError] = useState<string | null>(null);
   const [jdError, setJdError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -34,7 +41,7 @@ export function UploadDialog({ open, onOpenChange, onAnalyze, error }: UploadDia
       setResume(issue ? null : file);
       setResumeError(issue);
     } else {
-      setJd(issue ? null : file);
+      setJdFile(issue ? null : file);
       setJdError(issue);
     }
     setFormError(null);
@@ -50,7 +57,8 @@ export function UploadDialog({ open, onOpenChange, onAnalyze, error }: UploadDia
     }
 
     const resumeIssue = getFileError(resume);
-    const jdIssue = getFileError(jd);
+    if (tooLong) return;
+    const jdIssue = typeof jd === "string" ? null : getFileError(jd);
     setResumeError(resumeIssue);
     setJdError(jdIssue);
     if (resumeIssue || jdIssue) return;
@@ -69,10 +77,10 @@ export function UploadDialog({ open, onOpenChange, onAnalyze, error }: UploadDia
               <div>
                 <p className="eyebrow">New assessment</p>
                 <Dialog.Title className="mt-3 text-[22px] font-medium tracking-[-0.03em] text-foreground sm:text-2xl">
-                  Add your two documents.
+                  Add your résumé and job description.
                 </Dialog.Title>
                 <Dialog.Description className="mt-2 max-w-[52ch] text-[13px] leading-6 text-muted-foreground">
-                  Use the résumé you plan to submit and the full description for one specific role.
+                  Upload your résumé, then attach the job posting or paste its text.
                 </Dialog.Description>
               </div>
               <Dialog.Close
@@ -92,13 +100,62 @@ export function UploadDialog({ open, onOpenChange, onAnalyze, error }: UploadDia
               error={resumeError}
               onFileChange={(file) => updateFile("resume", file)}
             />
-            <FileField
-              label="Job description"
-              hint="The posting or role requirements you are targeting."
-              file={jd}
-              error={jdError}
-              onFileChange={(file) => updateFile("jd", file)}
-            />
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <span className="text-[13.5px] font-medium text-foreground">Job description</span>
+              <div
+                role="group"
+                aria-label="Job description input"
+                className="flex rounded-xl border border-white/10 bg-black/25 p-1"
+              >
+                {(["file", "text"] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={mode === option}
+                    onClick={() => {
+                      setMode(option);
+                      setFormError(null);
+                    }}
+                    className={cn(
+                      "rounded-lg px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary",
+                      mode === option
+                        ? "bg-primary/15 text-primary"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {option === "file" ? "Upload file" : "Paste text"}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {mode === "file" ? (
+              <FileField
+                label="Role posting"
+                hint="The posting or role requirements you are targeting."
+                file={jdFile}
+                error={jdError}
+                onFileChange={(file) => updateFile("jd", file)}
+              />
+            ) : (
+              <div className="space-y-2">
+                <textarea
+                  aria-label="Job description"
+                  aria-describedby="jd-count"
+                  aria-invalid={tooLong}
+                  placeholder="Paste the full posting, including responsibilities and requirements…"
+                  value={draft}
+                  onChange={(event) => {
+                    setDraft(event.target.value);
+                    setFormError(null);
+                  }}
+                  className="block min-h-36 w-full resize-y rounded-[16px] border border-white/12 bg-white/[0.02] p-4 text-base leading-6 text-foreground transition-colors placeholder:text-muted-foreground/70 hover:border-white/20 focus:border-primary/70 focus:outline-none focus:ring-2 focus:ring-primary/15 aria-invalid:border-rose/60 sm:text-sm"
+                />
+                <p id="jd-count" className={cn("text-right text-xs tabular-nums", tooLong ? "text-rose" : "text-muted-foreground")}>
+                  {tooLong && <span role="alert">Shorten the description to continue. </span>}
+                  {count.toLocaleString()} / {MAX_JD_CHARS.toLocaleString()} characters
+                </p>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground/70">
               {BRAND.formats.map((format) => (
@@ -121,7 +178,7 @@ export function UploadDialog({ open, onOpenChange, onAnalyze, error }: UploadDia
 
           <div className="flex flex-col-reverse gap-3 border-t border-white/[0.08] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
             <p className="max-w-[34ch] text-[11px] leading-5 text-muted-foreground/70">
-              Files are sent to the configured analysis API and are not stored by SkillSync.
+              SkillSync sends your inputs for analysis without saving a copy.
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Dialog.Close asChild>
@@ -129,7 +186,7 @@ export function UploadDialog({ open, onOpenChange, onAnalyze, error }: UploadDia
                   Cancel
                 </Button>
               </Dialog.Close>
-              <Button type="button" onClick={submit} disabled={!resume || !jd}>
+              <Button type="button" onClick={submit} disabled={!resume || !jd || tooLong}>
                 Run assessment
               </Button>
             </div>

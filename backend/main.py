@@ -1,5 +1,5 @@
 
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 
@@ -8,7 +8,7 @@ from docx import Document
 from io import BytesIO
 import os
 
-from helper import analyze, Analysis
+from helper import analyze, Analysis, MAX_PROMPT_CHARS
 
 
 app = FastAPI(
@@ -174,19 +174,30 @@ async def extract_text(file: UploadFile):
 @app.post("/upload", response_model=Analysis)
 async def upload_files(
     resume: UploadFile = File(...),
-    jd: UploadFile = File(...)
+    jd: UploadFile | None = File(None),
+    jd_text: str | None = Form(None),
 ):
+    pasted = (jd_text or "").replace("\r\n", "\n").strip()
+    if (jd is not None) == bool(pasted):
+        raise HTTPException(
+            status_code=400,
+            detail="Upload a job description or paste its text. Choose exactly one.",
+        )
+    if len(pasted) > MAX_PROMPT_CHARS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Shorten the job description to {MAX_PROMPT_CHARS:,} characters.",
+        )
 
-    # Extract content
     resume_text = await extract_text(resume)
-    jd_text = await extract_text(jd)
+    description = await extract_text(jd) if jd is not None else pasted
 
     # Three synchronous Groq passes run in a thread pool.
     try:
         analysis = await run_in_threadpool(
             analyze,
             resume_text,
-            jd_text
+            description
         )
 
         return analysis

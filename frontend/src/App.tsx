@@ -14,6 +14,7 @@ import {
   sendFiles,
   validateAnalysis,
   type Analysis,
+  type JobDescription,
 } from "@/lib/analysis";
 
 type View = "home" | "processing" | "results";
@@ -24,7 +25,8 @@ export default function App() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [resumeFile, setResumeFile] = useState<File | null>(null);
-  const [jdFile, setJdFile] = useState<File | null>(null);
+  const [description, setDescription] = useState<JobDescription | null>(null);
+  const jdName = typeof description === "string" ? "Pasted job description" : description?.name;
   const [uploadProgress, setUploadProgress] = useState<number | null>(0);
   const [status, setStatus] = useState<Status>("running");
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +67,7 @@ export default function App() {
     trackEvent("assessment_dialog_open");
   }, []);
 
-  const startAnalysis = (resume: File, jd: File) => {
+  const startAnalysis = (resume: File, jd: JobDescription) => {
     if (!API_BASE_URL) {
       setDialogError(
         "The analysis API is not configured. Add VITE_API_BASE_URL to the frontend environment and restart.",
@@ -78,7 +80,7 @@ export default function App() {
     startedAt.current = performance.now();
 
     setResumeFile(resume);
-    setJdFile(jd);
+    setDescription(jd);
     setDialogOpen(false);
     setDialogError(null);
     setAnalysis(null);
@@ -91,14 +93,18 @@ export default function App() {
 
     trackEvent("assessment_started", {
       resume_type: resume.name.split(".").pop()?.toLowerCase() ?? "unknown",
-      jd_type: jd.name.split(".").pop()?.toLowerCase() ?? "unknown",
+      jd_type: typeof jd === "string" ? "text" : jd.name.split(".").pop()?.toLowerCase() ?? "unknown",
     });
 
     sendFiles(
       resume,
       jd,
-      (progress) => setUploadProgress(progress),
-      () => setUploadProgress(100),
+      (progress) => {
+        if (token === requestToken.current) setUploadProgress(progress);
+      },
+      () => {
+        if (token === requestToken.current) setUploadProgress(100);
+      },
     )
       .then((response) => {
         if (token !== requestToken.current) return;
@@ -119,12 +125,12 @@ export default function App() {
   };
 
   const retry = () => {
-    if (!resumeFile || !jdFile) {
+    if (!resumeFile || !description) {
       openAssessment();
       return;
     }
     trackEvent("assessment_retry");
-    startAnalysis(resumeFile, jdFile);
+    startAnalysis(resumeFile, description);
   };
 
   const cancel = () => {
@@ -163,11 +169,11 @@ export default function App() {
         </div>
       )}
 
-      {view === "processing" && resumeFile && jdFile && (
+      {view === "processing" && resumeFile && jdName && (
         <AnalysisTheater
           key={`theater-${attempt}-${status === "error" ? "error" : "live"}`}
           resumeName={resumeFile.name}
-          jdName={jdFile.name}
+          jdName={jdName}
           uploadProgress={uploadProgress}
           status={status}
           error={error}
@@ -177,11 +183,11 @@ export default function App() {
         />
       )}
 
-      {view === "results" && analysis && resumeFile && jdFile && (
+      {view === "results" && analysis && resumeFile && jdName && (
         <ResultsView
           analysis={analysis}
           resumeName={resumeFile.name}
-          jdName={jdFile.name}
+          jdName={jdName}
           elapsedMs={elapsedMs}
           onNewAssessment={openAssessment}
         />
